@@ -1,0 +1,20 @@
+<div class="col-lg-4">
+  <div class="card h-100">
+    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+      <span class="fw-semibold"><i class="bi {{ icon }}"></i> {{ title }}</span>
+      <a class="small" href="{% url 'portal:points' %}?sort={{ sort }}&amp;month={{ month|date:'Y-m' }}">Full ranking</a>
+    </div>
+    <ol class="list-group list-group-flush">
+      {% for row in rows %}
+      <li class="list-group-item d-flex align-items-center gap-2 {% if forloop.first %}fw-semibold{% endif %}">
+        <span class="text-muted" style="width:2.2rem">{% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% elif forloop.counter == 3 %}🥉{% else %}#{{ row.rank }}{% endif %}</span>
+        <span class="flex-grow-1 text-truncate"><a class="text-reset" href="{% url 'portal:employee_detail' row.user.pk %}">{{ row.user.full_name }}</a>
+          {% if row.user.profile.team %}<span class="d-block small text-muted fw-normal">{{ row.user.profile.team }}</span>{% endif %}</span>
+        <span class="text-nowrap">{% if field == 'steps' %}{{ row.steps|floatformat:"0g" }}{% elif field == 'points' %}{{ row.points }}{% else %}{{ row.completed }}{% endif %} <span class="small text-muted fw-normal">{{ unit }}</span></span>
+      </li>
+      {% empty %}
+      <li class="list-group-item text-muted small">Nobody yet for this month.</li>
+      {% endfor %}
+    </ol>
+  </div>
+</div>

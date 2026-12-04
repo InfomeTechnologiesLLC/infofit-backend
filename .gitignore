@@ -5,3 +5,8 @@ __pycache__/
 db.sqlite3
 media/
 staticfiles/
+
+# Not part of the backend: Android build output and local tool caches
+android/
+.opencode/
+.playwright-mcp/

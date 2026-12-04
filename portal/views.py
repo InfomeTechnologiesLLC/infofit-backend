@@ -32,7 +32,8 @@ from wellness.models import HydrationLog, ProgramCheckIn, ProgramEnrollment, Wel
 
 from .forms import (CHALLENGE_KIND_HELP, ChallengeForm, DepartmentForm, EmployeeAppleHealthForm, EmployeeForm, EmployeePasswordForm,
                     PortalLoginForm, TeamForm, WellnessProgramForm)
-from .insights import points_totals, staff_rankings, step_period, step_totals
+from .insights import (available_months, monthly_winners, parse_month, points_totals, staff_rankings,
+                       step_period, step_totals, winners_history)
 from . import notification_health
 
 
@@ -143,11 +144,29 @@ def points_leaderboard(request):
     sort = request.GET.get("sort", "points")
     if sort not in {"points", "steps", "challenges"}:
         sort = "points"
+    months = available_months()
+    month = parse_month(request.GET.get("month"))
+    if month is not None and month not in months:
+        month = None
     period = request.GET.get("period", "month")
     if period not in {"today", "week", "month", "all"}:
         period = "month"
     return render(request, "portal/points.html", page_context(
-        "Individual rankings", "points", rows=staff_rankings(sort, period), sort=sort, period=period))
+        "Individual rankings", "points", rows=staff_rankings(sort, period, month=month), sort=sort,
+        period="" if month else period, month=month, months=months))
+
+
+@staff_only
+@never_cache
+def monthly_winners_view(request):
+    months = available_months()
+    month = parse_month(request.GET.get("month"))
+    if month not in months:
+        month = months[0]
+    current = timezone.localdate().replace(day=1)
+    return render(request, "portal/winners.html", page_context(
+        "Monthly winners", "winners", month=month, months=months, in_progress=(month == current),
+        winners=monthly_winners(month), history=winners_history(months[:12])))
 
 
 @staff_only

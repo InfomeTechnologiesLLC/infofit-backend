@@ -1,0 +1,37 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+  <h1 class="h3 fw-bold mb-0"><i class="bi bi-award text-warning"></i> Monthly winners</h1>
+  <form method="get" class="d-flex align-items-center gap-2">
+    <label class="small text-muted" for="win-month">Month:</label>
+    <select id="win-month" name="month" class="form-select form-select-sm" onchange="this.form.submit()">
+      {% for m in months %}<option value="{{ m|date:'Y-m' }}" {% if m == month %}selected{% endif %}>{{ m|date:'F Y' }}</option>{% endfor %}
+    </select>
+    <noscript><button class="btn btn-sm btn-secondary">Show</button></noscript>
+  </form>
+</div>
+<p class="text-muted">Top 10 employees of <strong>{{ month|date:'F Y' }}</strong> by points, steps and completed challenges.
+  Steps are synced steps in the month (manual entries excluded); points and completions come from challenges that end in the month.
+  Only people with something to show are listed. These are activity rankings, not health scores.</p>
+{% if in_progress %}<div class="alert alert-warning small py-2"><i class="bi bi-hourglass-split"></i> {{ month|date:'F Y' }} is still in progress. These are the standings so far, not final winners.</div>{% endif %}
+
+<div class="row g-3 mb-4">
+  {% with lists=winners %}
+  {% include 'portal/winners_column.html' with rows=lists.points title='Points' icon='bi-star' field='points' unit='pts' sort='points' %}
+  {% include 'portal/winners_column.html' with rows=lists.steps title='Steps' icon='bi-person-walking' field='steps' unit='steps' sort='steps' %}
+  {% include 'portal/winners_column.html' with rows=lists.challenges title='Completed challenges' icon='bi-trophy' field='completed' unit='done' sort='challenges' %}
+  {% endwith %}
+</div>
+
+<h2 class="h5 fw-bold mb-2">Winners by month</h2>
+<div class="card"><div class="table-responsive"><table class="table table-modern mb-0">
+  <thead><tr><th>Month</th><th>Top points</th><th>Top steps</th><th>Most challenges</th></tr></thead>
+  <tbody>{% for h in history %}<tr {% if h.month == month %}class="table-active"{% endif %}>
+    <td><a href="?month={{ h.month|date:'Y-m' }}">{{ h.month|date:'F Y' }}</a></td>
+    <td>{% if h.points %}<a href="{% url 'portal:employee_detail' h.points.user.pk %}">{{ h.points.user.full_name }}</a> <span class="text-muted small">{{ h.points.points }} pts</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+    <td>{% if h.steps %}<a href="{% url 'portal:employee_detail' h.steps.user.pk %}">{{ h.steps.user.full_name }}</a> <span class="text-muted small">{{ h.steps.steps|floatformat:"0g" }}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+    <td>{% if h.challenges %}<a href="{% url 'portal:employee_detail' h.challenges.user.pk %}">{{ h.challenges.user.full_name }}</a> <span class="text-muted small">{{ h.challenges.completed }}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="4" class="text-muted">No months with activity yet.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+<p class="small text-muted mt-3">Ties use employee record order. Showing up to the last 12 months. Only active employees are ranked.</p>
+{% endblock %}

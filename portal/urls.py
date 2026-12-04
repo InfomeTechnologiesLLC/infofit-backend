@@ -13,6 +13,7 @@ urlpatterns = [
     path("notifications/", views.notifications_health, name="notifications"),
     path("ai/draft/", views.ai_draft, name="ai_draft"),
     path("points/", views.points_leaderboard, name="points"),
+    path("winners/", views.monthly_winners_view, name="winners"),
     path("employees/", views.employees, name="employees"),
     path("employees/new/", views.employee_form, name="employee_new"),
     path("employees/<int:pk>/", views.employee_detail, name="employee_detail"),
